@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import '../core/theme/app_colors.dart';
+import '../core/widgets/custom_card.dart';
 
 class CategoryDetailScreen extends StatefulWidget {
   final String categoryName;
@@ -17,7 +17,7 @@ class CategoryDetailScreen extends StatefulWidget {
 }
 
 class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
-  String _sortBy = 'Popular';
+  String _sortBy = 'Sort By';
   String? _selectedBrand;
   String? _selectedState;
   String? _selectedYear;
@@ -43,24 +43,11 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          widget.categoryName,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
+        title: Text(widget.categoryName),
         actions: [
           IconButton(
-            icon: const Icon(Icons.search, color: AppColors.textPrimary),
+            icon: const Icon(Icons.search),
             onPressed: () {},
           ),
         ],
@@ -69,17 +56,8 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
         children: [
           // Filter Section
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.02),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
+            padding: const EdgeInsets.all(16),
+            color: AppColors.surfaceDark,
             child: Column(
               children: [
                 Row(
@@ -91,7 +69,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                         () => _showBrandsFilter(),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: _buildFilterButton(
                         'STATES',
@@ -101,7 +79,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
@@ -111,11 +89,11 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                         () => _showYearFilter(),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: _buildFilterButton(
                         'PRICE',
-                        Icons.settings_suggest_outlined,
+                        Icons.keyboard_arrow_down,
                         () => _showPriceFilter(),
                       ),
                     ),
@@ -123,44 +101,45 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                 ),
               ],
             ),
-          ).animate().fadeIn(duration: 400.ms).slideY(begin: -0.2, end: 0, curve: Curves.easeOutQuad),
+          ),
 
-          // Sort Chips
+          // Sort Section
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: const BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: AppColors.divider, width: 1),
+              ),
+            ),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  _buildSortChip('Popular', _sortBy == 'Popular'),
+                  _buildSortChip('Sort By', _sortBy == 'Sort By'),
                   const SizedBox(width: 8),
-                  _buildSortChip('High to Low', _sortBy == 'High to Low'),
+                  _buildSortChip('High to Low', _sortBy == 'Price: High to Low'),
                   const SizedBox(width: 8),
-                  _buildSortChip('Low to High', _sortBy == 'Low to High'),
+                  _buildSortChip('Low to High', _sortBy == 'Price: Low to High'),
                   const SizedBox(width: 8),
-                  _buildSortChip('Newest', _sortBy == 'Newest'),
+                  _buildSortChip('Newest First', _sortBy == 'Newest First'),
                 ],
               ),
             ),
-          ).animate().fadeIn(delay: 200.ms).slideX(begin: 0.1, end: 0),
+          ),
 
           // Products Grid
           Expanded(
             child: GridView.builder(
               padding: const EdgeInsets.all(16),
-              physics: const BouncingScrollPhysics(),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 16,
-                childAspectRatio: 0.72,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: 0.75,
               ),
               itemCount: _products.length,
               itemBuilder: (context, index) {
-                return _buildProductCard(_products[index])
-                  .animate(delay: (200 + index * 50).ms)
-                  .fadeIn()
-                  .scale(begin: const Offset(0.9, 0.9), curve: Curves.easeOutBack);
+                return _buildProductCard(_products[index]);
               },
             ),
           ),
@@ -169,22 +148,20 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {},
         backgroundColor: AppColors.primaryGreen,
-        icon: const Icon(Icons.filter_list, color: Colors.white),
-        label: const Text('Clear Filters', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-      ).animate().scale(delay: 600.ms, curve: Curves.easeOutBack),
+        icon: const Icon(Icons.filter_list),
+        label: const Text('Clear Filter'),
+      ),
     );
   }
 
   Widget _buildFilterButton(String label, IconData icon, VoidCallback onTap) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.primaryGreen.withOpacity(0.05),
-          border: Border.all(color: AppColors.primaryGreen.withOpacity(0.3)),
-          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.primaryGreen),
+          borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -193,8 +170,8 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
               label,
               style: const TextStyle(
                 color: AppColors.primaryGreen,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
               ),
             ),
             Icon(icon, color: AppColors.primaryGreen, size: 18),
@@ -209,29 +186,21 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
       onTap: () {
         setState(() => _sortBy = label);
       },
-      borderRadius: BorderRadius.circular(20),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryGreen : Colors.white,
+          color: isSelected ? AppColors.primaryGreen : Colors.transparent,
           border: Border.all(
             color: isSelected ? AppColors.primaryGreen : AppColors.divider,
           ),
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: isSelected ? [
-            BoxShadow(
-              color: AppColors.primaryGreen.withOpacity(0.3),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            )
-          ] : [],
+          borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           label,
           style: TextStyle(
             color: isSelected ? Colors.white : AppColors.textSecondary,
-            fontSize: 13,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+            fontSize: 12,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
           ),
         ),
       ),
@@ -239,173 +208,191 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
   }
 
   Widget _buildProductCard(Map<String, dynamic> product) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Stack(
-              children: [
-                Container(
-                  height: 120,
-                  width: double.infinity,
-                  color: AppColors.divider.withOpacity(0.3),
-                  child: Image.network(
-                    product['image'],
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Product Image with SOLD OUT badge
+          Stack(
+            children: [
+              Container(
+                height: 140,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceDark,
+                  image: DecorationImage(
+                    image: NetworkImage(product['image']),
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const Icon(Icons.image, size: 40, color: AppColors.textHint),
+                    onError: (_, __) {},
                   ),
                 ),
-                if (product['isSoldOut'])
-                  Positioned(
-                    top: 10,
-                    right: 10,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: Colors.red.withOpacity(0.9),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: const Text(
-                        'SOLD OUT',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
+                child: const Icon(
+                  Icons.image,
+                  size: 50,
+                  color: AppColors.textHint,
+                ),
+              ),
+              if (product['isSoldOut'])
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 4,
                         ),
-                      ),
+                      ],
                     ),
-                  ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    product['name'],
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 6),
-                  if (product['isAdlibad'])
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: AppColors.accentGreen.withOpacity(0.15),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: const [
-                          Icon(Icons.verified, color: AppColors.accentGreen, size: 12),
-                          SizedBox(width: 4),
-                          Text(
-                            'Adlibad',
+                    child: Transform.rotate(
+                      angle: -0.3,
+                      child: Column(
+                        children: [
+                          const Text(
+                            'SOLD OUT',
                             style: TextStyle(
-                              color: AppColors.accentGreen,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
+                              color: AppColors.primaryGreen,
+                              fontSize: 8,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
+                          Icon(
+                            Icons.star,
+                            color: AppColors.primaryGreen,
+                            size: 16,
+                          ),
                         ],
                       ),
                     ),
-                  if (product['isAdlibad']) const SizedBox(height: 10) else const SizedBox(height: 10),
-                  Text(
-                    product['price'],
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.primaryGreenDark,
+                  ),
+                ),
+            ],
+          ),
+
+          // Product Details
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  product['name'],
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 4),
+                if (product['isAdlibad'])
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryGreen,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: const [
+                        Icon(Icons.verified, color: Colors.white, size: 10),
+                        SizedBox(width: 2),
+                        Text(
+                          'Adlibad',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      const Icon(Icons.location_on, size: 14, color: AppColors.textHint),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${product['distance']}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
+                const SizedBox(height: 8),
+                Text(
+                  product['price'],
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primaryGreen,
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.location_on,
+                      size: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                    const SizedBox(width: 2),
+                    Text(
+                      'Distance : ${product['distance']}',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
   void _showBrandsFilter() {
-    _showFilterSheet(
-      'Select Brand',
-      ['Mahindra', 'Massey Ferguson', 'John Deere', 'Swaraj', 'Sonalika'],
-      _selectedBrand,
-      (value) => setState(() => _selectedBrand = value),
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => _buildFilterSheet(
+        'Select Brand',
+        ['Mahindra', 'Massey Ferguson', 'John Deere', 'Swaraj', 'Sonalika'],
+        _selectedBrand,
+        (value) => setState(() => _selectedBrand = value),
+      ),
     );
   }
 
   void _showStatesFilter() {
-    _showFilterSheet(
-      'Select State',
-      ['Maharashtra', 'Punjab', 'Haryana', 'Uttar Pradesh', 'Gujarat'],
-      _selectedState,
-      (value) => setState(() => _selectedState = value),
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => _buildFilterSheet(
+        'Select State',
+        ['Maharashtra', 'Punjab', 'Haryana', 'Uttar Pradesh', 'Gujarat'],
+        _selectedState,
+        (value) => setState(() => _selectedState = value),
+      ),
     );
   }
 
   void _showYearFilter() {
-    _showFilterSheet(
-      'Select Year',
-      ['2024', '2023', '2022', '2021', '2020'],
-      _selectedYear,
-      (value) => setState(() => _selectedYear = value),
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => _buildFilterSheet(
+        'Select Year',
+        ['2024', '2023', '2022', '2021', '2020'],
+        _selectedYear,
+        (value) => setState(() => _selectedYear = value),
+      ),
     );
   }
 
   void _showPriceFilter() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (context) => Container(
         padding: const EdgeInsets.all(24),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -413,19 +400,18 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
             const Text(
               'Price Range',
               style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
             RangeSlider(
               values: _priceRange,
               min: 0,
               max: 2000000,
               divisions: 20,
               activeColor: AppColors.primaryGreen,
-              inactiveColor: AppColors.primaryGreen.withOpacity(0.2),
               labels: RangeLabels(
                 '₹${(_priceRange.start / 1000).toStringAsFixed(0)}K',
                 '₹${(_priceRange.end / 1000).toStringAsFixed(0)}K',
@@ -434,100 +420,65 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                 setState(() => _priceRange = values);
               },
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    '₹${(_priceRange.start / 1000).toStringAsFixed(0)}K',
-                    style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    '₹${(_priceRange.end / 1000).toStringAsFixed(0)}K',
-                    style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  '₹${(_priceRange.start / 1000).toStringAsFixed(0)}K',
+                  style: const TextStyle(color: AppColors.textSecondary),
+                ),
+                Text(
+                  '₹${(_priceRange.end / 1000).toStringAsFixed(0)}K',
+                  style: const TextStyle(color: AppColors.textSecondary),
+                ),
+              ],
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
-              height: 50,
               child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryGreen,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Apply Changes', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+                child: const Text('Apply'),
               ),
             ),
-            const SizedBox(height: 16),
           ],
         ),
       ),
     );
   }
 
-  void _showFilterSheet(
+  Widget _buildFilterSheet(
     String title,
     List<String> options,
     String? selectedValue,
     Function(String) onSelect,
   ) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(24),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
-              ),
+    return Container(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
             ),
-            const SizedBox(height: 16),
-            ...options.map((option) => InkWell(
-                  onTap: () {
-                    onSelect(option);
-                    Navigator.pop(context);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    decoration: BoxDecoration(
-                      border: Border(bottom: BorderSide(color: AppColors.divider.withOpacity(0.5))),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          option,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: selectedValue == option ? FontWeight.w700 : FontWeight.w500,
-                            color: selectedValue == option ? AppColors.primaryGreen : AppColors.textPrimary,
-                          ),
-                        ),
-                        if (selectedValue == option)
-                          const Icon(Icons.check_circle, color: AppColors.primaryGreen),
-                      ],
-                    ),
-                  ),
-                )),
-            const SizedBox(height: 16),
-          ],
-        ),
+          ),
+          const SizedBox(height: 16),
+          ...options.map((option) => ListTile(
+                title: Text(option),
+                trailing: selectedValue == option
+                    ? const Icon(Icons.check, color: AppColors.primaryGreen)
+                    : null,
+                onTap: () {
+                  onSelect(option);
+                  Navigator.pop(context);
+                },
+              )),
+        ],
       ),
     );
   }
